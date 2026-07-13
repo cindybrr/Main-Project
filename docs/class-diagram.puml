@@ -1,0 +1,430 @@
+@startuml AssetReqSystem_ClassDiagram
+
+' ─────────────────────────────────────────────────────────
+' Styling
+' ─────────────────────────────────────────────────────────
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+skinparam classFontName Arial
+skinparam classBackgroundColor #FAFAFA
+skinparam classBorderColor #475569
+skinparam classHeaderBackgroundColor #1E3A5F
+skinparam classHeaderFontColor #FFFFFF
+skinparam classHeaderFontSize 13
+skinparam arrowColor #475569
+skinparam arrowThickness 1.5
+skinparam noteBackgroundColor #FEFCE8
+skinparam noteBorderColor #FDE68A
+skinparam packageBackgroundColor #F8FAFC
+skinparam packageBorderColor #CBD5E1
+
+' ─────────────────────────────────────────────────────────
+' PACKAGE: Core / Auth
+' ─────────────────────────────────────────────────────────
+package "Core" {
+
+  class User {
+    - id : int
+    - name : string
+    - email : string
+    - password : string
+    - role : string
+    - email_verified_at : datetime
+    - remember_token : string
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + isStaff() : bool
+    + isFinance() : bool
+    + isManager() : bool
+    + isAdmin() : bool
+    + scopeStaff(query)
+    + scopeFinance(query)
+    + scopeManager(query)
+  }
+
+  class Category {
+    - id : int
+    - name : string
+    - description : string
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + assetRequests() : HasMany
+  }
+
+}
+
+' ─────────────────────────────────────────────────────────
+' PACKAGE: Asset Request & Approval Flow
+' ─────────────────────────────────────────────────────────
+package "Request & Approval" {
+
+  class AssetRequest {
+    - id : int
+    - request_code : string
+    - staff_id : int <<FK>>
+    - category_id : int <<FK>>
+    - replaced_asset_id : int <<FK>>
+    - asset_name : string
+    - description : string
+    - quantity : int
+    - estimated_price : decimal
+    - survey_link : string
+    - purchase_link : string
+    - product_image : string
+    - specifications : array
+    - economic_life : int
+    - duration_months : int
+    - expected_cashflow : decimal
+    - cost_breakdown : array
+    - priority : string
+    - urgency : string
+    - needed_date : date
+    - procurement_purpose : string
+    - operational_issues : array
+    - operational_impact : string
+    - request_priority : string
+    - justification_notes : string
+    - vendor_name : string
+    - vendor_contact : string
+    - vendor_address : string
+    - alternatives : array
+    - comparison_notes : string
+    - preferred_payment_method : string
+    - bank_name : string
+    - bank_account_number : string
+    - bank_account_name : string
+    - finance_notes : string
+    - finance_approved_at : datetime
+    - manager_notes : string
+    - manager_approved_at : datetime
+    - rejected_at : datetime
+    - rejection_reason : string
+    - status : string
+    - funded_at : datetime
+    - deleted_at : datetime
+    --
+    + staff() : BelongsTo
+    + category() : BelongsTo
+    + replacedAsset() : BelongsTo
+    + financeReview() : HasOne
+    + investmentReport() : HasOne
+    + managerApproval() : HasOne
+    + fundDisbursement() : HasOne
+    + asset() : HasOne
+    + evidences() : HasMany
+    + investmentAnalysis() : HasOne
+    + getProductImageUrlAttribute() : string
+    + getTotalInvestmentAttribute() : decimal
+    + getStatusLabel() : string
+    + getStatusIcon() : string
+    + getStatusBadgeClass() : string
+    + canBeEdited() : bool
+    + canBeDeleted() : bool
+  }
+
+  class FinanceReview {
+    - id : int
+    - asset_request_id : int <<FK>>
+    - finance_id : int <<FK>>
+    - decision : string
+    - notes : string
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + assetRequest() : BelongsTo
+    + finance() : BelongsTo
+    + isApproved() : bool
+    + isRejected() : bool
+    + getStatusLabel() : string
+  }
+
+  class ManagerApproval {
+    - id : int
+    - asset_request_id : int <<FK>>
+    - manager_id : int <<FK>>
+    - status : string
+    - notes : string
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + assetRequest() : BelongsTo
+    + manager() : BelongsTo
+    + getStatusBadgeClass() : string
+    + getStatusLabel() : string
+  }
+
+  class FundDisbursement {
+    - id : int
+    - asset_request_id : int <<FK>>
+    - finance_id : int <<FK>>
+    - amount : decimal
+    - disbursement_date : date
+    - payment_method : string
+    - notes : string
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + assetRequest() : BelongsTo
+    + finance() : BelongsTo
+  }
+
+  class AssetEvidence {
+    - id : int
+    - asset_request_id : int <<FK>>
+    - staff_id : int <<FK>>
+    - reviewed_by : int <<FK>>
+    - file_name : string
+    - file_path : string
+    - file_type : string
+    - file_size : int
+    - description : string
+    - purchase_date : date
+    - actual_amount : decimal
+    - status : string
+    - review_notes : string
+    - reviewed_at : datetime
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + assetRequest() : BelongsTo
+    + staff() : BelongsTo
+    + reviewer() : BelongsTo
+    + isPending() : bool
+    + isApproved() : bool
+    + isRejected() : bool
+    + getStatusBadgeAttribute() : string
+    + getStatusLabelAttribute() : string
+    + getFormattedFileSizeAttribute() : string
+    + getFileUrlAttribute() : string
+  }
+
+}
+
+' ─────────────────────────────────────────────────────────
+' PACKAGE: Investment Analysis
+' ─────────────────────────────────────────────────────────
+package "Investment Analysis" {
+
+  class InvestmentReport {
+    - id : int
+    - asset_request_id : int <<FK>>
+    - annual_cashflow : decimal
+    - economic_life : int
+    - roi : decimal
+    - payback_period : decimal
+    - conclusion : string
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + assetRequest() : BelongsTo
+    + isFeasible() : bool
+    + getRoiBadgeColor() : string
+  }
+
+  class InvestmentAnalysis {
+    - id : int
+    - asset_request_id : int <<FK>>
+    - analyzed_by : int <<FK>>
+    - economic_life : int
+    - acquisition_cost : decimal
+    - annual_net_profit : decimal
+    - roi_percentage : decimal
+    - payback_period : decimal
+    - is_feasible : bool
+    - feasibility_reason : string
+    - analyzed_at : datetime
+    - deleted_at : datetime
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + assetRequest() : BelongsTo
+    + analyzer() : BelongsTo
+    + scopeFeasible(query)
+    + scopeNotFeasible(query)
+    + scopeByAssetRequest(query, id)
+    + scopeByAnalyzer(query, userId)
+    + scopeInPeriod(query, start, end)
+    + getFormattedRoiAttribute() : string
+    + getFormattedPaybackPeriodAttribute() : string
+    + getFormattedAcquisitionCostAttribute() : string
+    + getFormattedAnnualNetProfitAttribute() : string
+    + getFeasibilityStatusAttribute() : string
+    + getFeasibilityBadgeColorAttribute() : string
+    + meetsMinimumRoi() : bool
+    + isRecent() : bool
+    + getAnalyzerNameAttribute() : string
+  }
+
+}
+
+' ─────────────────────────────────────────────────────────
+' PACKAGE: Asset Management
+' ─────────────────────────────────────────────────────────
+package "Asset Management" {
+
+  class Asset {
+    - id : int
+    - asset_request_id : int <<FK>>
+    - asset_code : string
+    - purchase_price : decimal
+    - purchase_date : date
+    - evidence_file : string
+    - status : string
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + assetRequest() : BelongsTo
+    + category() : BelongsTo
+    + isActive() : bool
+    + isDisposed() : bool
+  }
+
+  class MasterAsset {
+    - id : int
+    - kode_aset : string
+    - nama_aset : string
+    - category_id : int <<FK>>
+    - created_by : int <<FK>>
+    - merk : string
+    - model : string
+    - serial_number : string
+    - harga_perolehan : decimal
+    - tanggal_perolehan : date
+    - umur_ekonomis : int
+    - kondisi : string
+    - status : string
+    - lokasi : string
+    - pengguna : string
+    - keterangan : string
+    - processor : string
+    - ram : string
+    - storage : string
+    - kondisi_baterai : string
+    - biaya_maintenance : decimal
+    - biaya_operasional : decimal
+    - cpu_server : string
+    - ram_server : string
+    - storage_server : string
+    - biaya_listrik : decimal
+    - biaya_maintenance_server : decimal
+    - downtime_server : int
+    - kondisi_server : string
+    - nama_cloud_server : string
+    - vendor_cloud : string
+    - paket_layanan : string
+    - tahun_mulai_cloud : int
+    - biaya_subscription : decimal
+    - biaya_bandwidth : decimal
+    - biaya_maintenance_cloud : decimal
+    - downtime_cloud : int
+    - kondisi_cloud : string
+    - deleted_at : datetime
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + category() : BelongsTo
+    + creator() : BelongsTo
+    + assetRequests() : HasMany
+    + getKondisiLabelAttribute() : string
+    + getStatusLabelAttribute() : string
+    + {static} generateKode(categoryName) : string
+  }
+
+}
+
+' ─────────────────────────────────────────────────────────
+' PACKAGE: Accounting
+' ─────────────────────────────────────────────────────────
+package "Accounting" {
+
+  class ChartOfAccount {
+    - id : int
+    - no_akun : string
+    - nama_akun : string
+    - jenis_akun : string
+    - kelompok_akun : string
+    - keterangan : string
+    - is_active : bool
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + {static} jenisAkunList() : array
+    + scopeActive(query)
+  }
+
+  class JournalEntry {
+    - id : int
+    - no_ref : string
+    - keterangan : string
+    - tanggal : date
+    - source_type : string
+    - source_id : int
+    - fund_disbursement_id : int <<FK>>
+    - asset_request_id : int <<FK>>
+    - created_by : int <<FK>>
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + lines() : HasMany
+    + fundDisbursement() : BelongsTo
+    + assetRequest() : BelongsTo
+    + createdBy() : BelongsTo
+    + totalDebit() : float
+    + totalKredit() : float
+  }
+
+  class JournalEntryLine {
+    - id : int
+    - journal_entry_id : int <<FK>>
+    - chart_of_account_id : int <<FK>>
+    - nama_akun : string
+    - no_akun : string
+    - posisi : string
+    - nominal : decimal
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + journalEntry() : BelongsTo
+    + chartOfAccount() : BelongsTo
+  }
+
+}
+
+' ─────────────────────────────────────────────────────────
+' RELATIONSHIPS
+' ─────────────────────────────────────────────────────────
+
+' User relationships
+User "1" -- "0..*" AssetRequest       : submits (staff_id) >
+User "1" -- "0..*" FinanceReview      : reviews (finance_id) >
+User "1" -- "0..*" ManagerApproval    : approves (manager_id) >
+User "1" -- "0..*" FundDisbursement   : disburses (finance_id) >
+User "1" -- "0..*" AssetEvidence      : uploads (staff_id) >
+User "1" -- "0..*" AssetEvidence      : reviews (reviewed_by) >
+User "1" -- "0..*" InvestmentAnalysis : analyzes (analyzed_by) >
+User "1" -- "0..*" MasterAsset        : creates (created_by) >
+User "1" -- "0..*" JournalEntry       : creates (created_by) >
+
+' Category relationships
+Category "1" -- "0..*" AssetRequest  : categorizes >
+Category "1" -- "0..*" MasterAsset   : categorizes >
+
+' AssetRequest central relationships
+AssetRequest "1" *-- "0..1" FinanceReview      : has >
+AssetRequest "1" *-- "0..1" InvestmentReport   : has >
+AssetRequest "1" *-- "0..1" ManagerApproval    : has >
+AssetRequest "1" *-- "0..1" FundDisbursement   : has >
+AssetRequest "1" *-- "0..1" Asset              : creates >
+AssetRequest "1" *-- "0..*" AssetEvidence      : has >
+AssetRequest "1" *-- "0..1" InvestmentAnalysis : has >
+AssetRequest "0..*" --> "0..1" MasterAsset     : replaces (replaced_asset_id) >
+
+' Accounting relationships
+JournalEntry "1" *-- "1..*" JournalEntryLine   : contains >
+JournalEntry "0..*" --> "0..1" FundDisbursement : references >
+JournalEntry "0..*" --> "0..1" AssetRequest     : references >
+JournalEntryLine "0..*" --> "1" ChartOfAccount  : uses >
+
+@enduml

@@ -1,0 +1,30 @@
+/* ============================================================
+   AssetReq — pages.css  (thin complement to app.css)
+   ============================================================ */
+
+/* Status pills (pages) */
+.status-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 99px;
+  font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+.sp-submitted  { background: #fffbeb; color: #d97706; }
+.sp-finance    { background: #eff6ff; color: #2563eb; }
+.sp-manager    { background: #fdf4ff; color: #a21caf; }
+.sp-revision   { background: #fff0f6; color: #c8005e; }
+.sp-approved   { background: #ecfdf5; color: #059669; }
+.sp-rejected   { background: #fff1f2; color: #dc2626; }
+.sp-disbursed  { background: #ecfeff; color: #0e7490; }
+.sp-waiting    { background: #eff6ff; color: #2563eb; }
+.sp-completed  { background: #ecfdf5; color: #059669; }
+
+/* Priority pills */
+.priority-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 99px;
+  font-size: 10.5px; font-weight: 600;
+}
+.pp-low      { background: #f0fdf4; color: #15803d; }
+.pp-medium   { background: #fffbeb; color: #d97706; }
+.pp-high     { background: #fff0f6; color: #9e0049; }
+.pp-critical { background: #fff1f2; color: #dc2626; }
